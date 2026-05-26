@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>FitCoach Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+::-webkit-scrollbar{display:none}
+html,body{background:#07070f;font-family:'Outfit',sans-serif;color:#f0f0ff;height:100%;overflow:hidden}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+input,textarea,button,select{font-family:'Outfit',sans-serif}
+button{cursor:pointer}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:#07070f;overflow:hidden}
+#topbar{flex-shrink:0;padding:env(safe-area-inset-top,12px) 20px 0;padding-top:max(env(safe-area-inset-top),44px);padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+#content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#nav{flex-shrink:0;background:rgba(7,7,15,0.96);backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,0.07);padding:8px 0;padding-bottom:max(env(safe-area-inset-bottom),18px);display:none;justify-content:space-around;z-index:20}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:6px 10px;border-radius:12px;transition:background .18s}
+.nb.active{background:rgba(255,92,53,0.15)}
+.nb .ni{font-size:18px}
+.nb .nl{font-size:8px;font-weight:800;letter-spacing:.5px;color:rgba(255,255,255,0.22);transition:color .18s}
+.nb.active .nl{color:#ff5c35}
+:root{--card:#12121f;--border:rgba(255,255,255,0.07);--fire:#ff5c35;--accent:#5b8fff;--green:#22d98a;--gold:#fbbf24;--purple:#a78bfa;--cyan:#06b6d4;--text:#f0f0ff;--muted:rgba(240,240,255,0.45);--faint:rgba(255,255,255,0.10)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px}
+.page{padding:0 16px 80px;animation:fadeIn .25s ease}
+.st{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;margin-bottom:8px}
+.chip{display:inline-flex;padding:7px 12px;border-radius:20px;cursor:pointer;border:1.5px solid var(--border);background:var(--faint);font-size:11px;font-weight:700;color:var(--muted);transition:all .18s;margin:3px}
+.chip.on{border-color:var(--green);background:rgba(34,217,138,.15);color:var(--green)}
+.choice{padding:14px 18px;border-radius:14px;cursor:pointer;border:1.5px solid var(--border);background:var(--card);margin-bottom:9px}
+.choice.sel{background:rgba(255,92,53,.12);border-color:var(--fire)}
+.choice.selb{background:rgba(91,143,255,.12);border-color:var(--accent)}
+.choice h3{font-size:13px;font-weight:800;margin-bottom:1px}
+.choice p{font-size:10px;color:var(--muted)}
+.bm{width:100%;padding:15px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--fire),var(--accent));color:#fff;font-size:14px;font-weight:900}
+.bd{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,80,80,.25);background:none;color:rgba(255,80,80,.65);font-size:12px;font-weight:700}
+.nf{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.nf label{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);display:block;margin-bottom:5px}
+.nf .row{display:flex;align-items:center;gap:8px}
+.nf input{flex:1;background:none;border:none;color:var(--text);font-size:26px;font-weight:900;outline:none;min-width:0}
+.nf .unit{font-size:14px;color:var(--muted);font-weight:700}
+.pb{display:flex;gap:4px;margin-bottom:26px}
+.ps{flex:1;height:3px;border-radius:4px;background:var(--faint);transition:background .4s}
+.ps.done{background:linear-gradient(90deg,var(--fire),var(--accent))}
+.zg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.zb{border:1.5px solid var(--border);border-radius:14px;padding:15px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;cursor:pointer;background:var(--faint);position:relative;width:100%}
+.zck{position:absolute;top:9px;right:11px;font-size:12px;font-weight:800;display:none}
+.zb.sel .zck{display:block}
+.or{display:flex;gap:6px;margin-bottom:14px}
+.ob{flex:1;border:none;border-radius:10px;padding:10px 6px;font-size:11px;font-weight:700;cursor:pointer;background:var(--faint);color:var(--muted);text-align:center}
+.ob.active{background:#fff;color:#0a0a0a}
+.tr{display:flex;gap:8px;margin-bottom:14px}
+.tb{flex:1;padding:10px;background:var(--faint);border:none;border-radius:10px;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.tb.active{background:rgba(255,255,255,0.12);color:#fff}
+.rc{background:var(--faint);border-radius:14px;padding:14px;border-left:3px solid #333;margin-bottom:10px}
+.rt{font-size:15px;font-weight:800;margin-bottom:8px}
+.mb2{background:rgba(255,255,255,0.08);border-radius:6px;padding:4px 8px;font-size:10px;color:rgba(255,255,255,.5);display:inline-block;margin-right:5px;margin-bottom:5px}
+.ei{display:flex;align-items:center;gap:8px;font-size:13px;color:#ddd;margin-bottom:6px}
+.ed{width:5px;height:5px;border-radius:50%;background:#444;flex-shrink:0}
+.nr{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.nl2{font-size:11px;color:var(--muted);width:58px;flex-shrink:0}
+.nv{font-size:12px;color:#ccc;line-height:1.4}
+.nt{margin-top:9px;font-size:11px;color:var(--muted);font-style:italic;border-top:1px solid rgba(255,255,255,0.05);padding-top:9px}
+.fc{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px}
+.fi{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:44px}
+.fb{padding:12px}
+.ft{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+.fh{font-size:14px;font-weight:800;line-height:1.3}
+.fs{font-size:11px;color:var(--muted);margin-top:3px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.sc{border-radius:14px;padding:12px}
+.rw{position:relative;flex-shrink:0}
+.rc2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ov{position:fixed;inset:0;z-index:999;background:rgba(7,7,15,0.97);backdrop-filter:blur(22px);display:flex;flex-direction:column;max-width:480px;left:50%;transform:translateX(-50%)}
+.cb{background:var(--faint);border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.cm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bu{max-width:82%;padding:10px 13px;font-size:13px;line-height:1.6}
+.bu.u{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,var(--fire),var(--accent));color:#fff}
+.bu.b{align-self:flex-start;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--border)}
+.ci{flex:1;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:10px 14px;color:var(--text);font-size:13px;outline:none}
+.cs{width:36px;height:36px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--fire),var(--accent));color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:rgba(14,14,28,.97);border:1px solid var(--border);border-radius:50px;padding:10px 18px;font-size:12px;font-weight:700;color:var(--text);z-index:2000;display:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <span style="font-size:9px;color:rgba(255,255,255,0.14);font-weight:900;letter-spacing:3px">FITCOACH PRO</span>
+    <span id="tdate" style="font-size:9px;color:rgba(255,255,255,0.18);font-weight:600"></span>
+  </div>
+  <div id="content"></div>
+  <nav id="nav">
+    <button class="nb active" data-page="accueil" onclick="goPage('accueil')"><span class="ni">&#127968;</span><span class="nl">ACCUEIL</span></button>
+    <button class="nb" data-page="seance" onclick="goPage('seance')"><span class="ni">&#9889;</span><span class="nl">SEANCE</span></button>
+    <button class="nb" data-page="stats" onclick="goPage('stats')"><span class="ni">&#128200;</span><span class="nl">STATS</span></button>
+    <button class="nb" data-page="feed" onclick="goPage('feed')"><span class="ni">&#128240;</span><span class="nl">FEED</span></button>
+    <button class="nb" data-page="profil" onclick="goPage('profil')"><span class="ni">&#128100;</span><span class="nl">PROFIL</span></button>
+  </nav>
+</div>
+<div id="toast"></div>
+<script>
+var C={fire:'#ff5c35',accent:'#5b8fff',green:'#22d98a',gold:'#fbbf24',purple:'#a78bfa',cyan:'#06b6d4',muted:'rgba(240,240,255,0.45)'};
+var KEY='fcp_v5';
+var DAY=Math.floor(Date.now()/86400000);
+var ZONES=[
+  {id:'poitrine',lb:'Poitrine',em:'&#128170;',cl:'#FF6B35'},
+  {id:'dos',lb:'Dos',em:'&#127947;',cl:'#4ECDC4'},
+  {id:'jambes',lb:'Jambes',em:'&#129461;',cl:'#FFE66D'},
+  {id:'fessier',lb:'Fessier',em:'&#127825;',cl:'#FF8E9B'},
+  {id:'epaules',lb:'Epaules',em:'&#129470;',cl:'#A8E6CF'},
+  {id:'bras',lb:'Bras',em:'&#128170;',cl:'#C9B1FF'},
+  {id:'abdos',lb:'Abdos',em:'&#9889;',cl:'#FFD93D'},
+  {id:'cardio',lb:'Cardio',em:'&#10084;',cl:'#FF6B6B'}
+];
+var OBJECTIFS={
+  perte:{lb:'Perte de poids',col:'#22d98a',sets:'4 series x 15-20 reps',rest:'30-45 sec',tip:'Peu de repos, circuits - brule max de calories'},
+  masse:{lb:'Prise de masse',col:'#a78bfa',sets:'4-5 series x 6-10 reps',rest:'2-3 min',tip:'Charges lourdes, surplus calorique + 2g proteines/kg'},
+  forme:{lb:'Maintien en forme',col:'#5b8fff',sets:'3 series x 12-15 reps',rest:'60-90 sec',tip:'Regularite et equilibre alimentaire - la cle du maintien'}
+};
+var EXOS_MAISON={
+  poitrine:['Pompes classiques','Pompes serrees (triceps)','Pompes declinees (pieds sureleves)','Pompes larges','Dips entre 2 chaises'],
+  dos:['Rowing halteres','Superman au sol','Tirage elastique','Extension dorsale','Good morning halteres'],
+  jambes:['Squat poids du corps','Fentes marchees','Squat saute','Pistol squat (assist)','Squat bulgare (chaise)'],
+  fessier:['Hip thrust au sol','Donkey kicks','Clamshell','Fentes laterales','Pont fessier une jambe'],
+  epaules:['Elevation laterale halteres','Developpe halteres','Pike push-up','Oiseau halteres','Shrugs halteres'],
+  bras:['Curl halteres','Curl marteau','Extension triceps haltere','Dips chaise','Curl concentre'],
+  abdos:['Crunchs classiques','Planche 60 sec','Releves de jambes','Russian twist','Mountain climbers'],
+  cardio:['HIIT burpees 20 min','Corde a sauter 15 min','Jumping jacks + montees genoux','Tabata 4x4 min','Circuit cardio corps poids']
+};
+var EXOS_SALLE={
+  poitrine:['Developpe couche barre','Developpe incline halteres','Ecartes poulie basse','Dips lestes','Crossover cables'],
+  dos:['Tractions lestees','Rowing barre','Tirage poulie haute','Rowing haltere 1 bras','Tirage horizontal cable'],
+  jambes:['Squat barre','Presse a cuisses','Leg extension','Leg curl couche','Fentes bulgares halteres'],
+  fessier:['Hip thrust barre','Abduction machine','Cable kickback','Squat sumo haltere','Leg press pied haut'],
+  epaules:['Developpe militaire barre','Elevation laterale cables','Face pull','Arnold press','Oiseau poulie haute'],
+  bras:['Curl barre droite','Curl cables','Extension poulie haute','Dips barre paralleles','Curl incline halteres'],
+  abdos:['Crunchs lestes','Releves de jambes barre','Roue abdominale','Cable crunch','Planche avec disque'],
+  cardio:['HIIT rameur 20 min','Velo elliptique 30 min','Tapis fractionne 25 min','Corde a sauter 15 min','Circuit machines 6 exercices']
+};
+var NUTRI_OBJ={
+  perte:{
+    poitrine:{focus:'Proteines maigres + deficit',pre:'Repas leger 1h30 avant',post:'Whey + legumes - eviter glucides',tip:'Supersets sans repos = brule 30% de calories en plus.'},
+    dos:{focus:'Proteines + omega-3',pre:'Fruit + cafe avant',post:'Poulet ou poisson + salade',tip:'Coupe les glucides le soir si seance matinale.'},
+    jambes:{focus:'Glucides moderes + proteines',pre:'Banane 30 min avant',post:'Riz complet + proteines maigres',tip:'Les jambes brulent enormement - jour ideal pour le deficit.'},
+    fessier:{focus:'Proteines + deficit leger',pre:'Proteines + legumes 2h avant',post:'Blanc de poulet + legumes verts',tip:'3 seances/semaine = resultat visible en 6 semaines.'},
+    epaules:{focus:'Proteines legeres',pre:'Rien ou fruit',post:'Fromage blanc 0%',tip:'Combine avec 20 min de cardio apres pour bruler plus.'},
+    bras:{focus:'Proteines seches',pre:'Cafe noir + proteines',post:'Whey isolat 0 glucides',tip:'Les bras maigrissent en dernier - patience.'},
+    abdos:{focus:'Deficit + zero glucides le soir',pre:'A jeun ou tres leger',post:'Proteine seche seulement',tip:'80% alimentation 20% sport - les abdos se font en cuisine.'},
+    cardio:{focus:'Hydratation + brule-graisses',pre:'A jeun ou cafe + BCAAs',post:'Proteines rapides + potassium',tip:'30 min cardio a jeun = zone optimale de combustion des graisses.'}
+  },
+  masse:{
+    poitrine:{focus:'Proteines + glucides + surplus',pre:'Riz blanc + poulet 2h avant',post:'Whey + banane + pain de mie',tip:'Vise +2.5kg sur le developpe couche chaque mois.'},
+    dos:{focus:'Proteines + glucides complexes',pre:'Pates + thon 2h avant',post:'Riz + saumon ou steak',tip:'Le dos est le muscle le plus porteur - priorite absolue.'},
+    jambes:{focus:'Glucides max + proteines',pre:'Repas copieux 2h avant (pates + viande)',post:'Repas lourd dans lheure (riz + viande)',tip:'Jour de jambes = le plus important pour la masse globale.'},
+    fessier:{focus:'Proteines + surplus + collagene',pre:'Glucides lents 1h30 avant',post:'Proteines + vitamine C',tip:'Hip thrust lourd = le meilleur investissement fessier.'},
+    epaules:{focus:'Proteines + creatine',pre:'Pre-workout + glucides',post:'Whey + glucides rapides',tip:'Developpe militaire lourd = cle des epaules larges.'},
+    bras:{focus:'Proteines + citrulline',pre:'Pre-workout + cafe',post:'Whey rapide apres',tip:'Les bras grossissent avec les poly-articulaires, pas les isolations.'},
+    abdos:{focus:'Surplus tout en gardant le core fort',pre:'Normal - pas de regime',post:'Normal - priorite aux proteines',tip:'En prise de masse les abdos seffacent - cest normal.'},
+    cardio:{focus:'Minimum cardio - garder les calories',pre:'Glucides avant si cardio long',post:'Glucides rapides apres',tip:'Max 2x cardio/semaine en prise de masse.'}
+  },
+  forme:{
+    poitrine:{focus:'Proteines equilibrees',pre:'Repas equilibre 1h30 avant',post:'Proteines + legumes',tip:'Regularite prime sur intensite en maintien.'},
+    dos:{focus:'Proteines + omega-3',pre:'Repas complet 2h avant',post:'Proteines + glucides moderes',tip:'2 seances dos/semaine suffisent pour maintenir.'},
+    jambes:{focus:'Equilibre glucides-proteines',pre:'Glucides lents 1h30 avant',post:'Repas equilibre',tip:'2 seances squat/semaine = bas du corps maintenu.'},
+    fessier:{focus:'Proteines moderees',pre:'Repas leger avant',post:'Proteines + legumes',tip:'3 seances/semaine suffisent a maintenir le tonus.'},
+    epaules:{focus:'Proteines legeres',pre:'Snack leger',post:'Fromage blanc ou whey',tip:'2 seances epaules/semaine = maintien efficace.'},
+    bras:{focus:'Proteines equilibrees',pre:'Normal',post:'Whey ou repas normal',tip:'1 seance bras/semaine suffit en maintien.'},
+    abdos:{focus:'Equilibre alimentaire',pre:'Leger ou a jeun',post:'Proteines maigres',tip:'Planche 3x60sec quotidienne = core solide en maintien.'},
+    cardio:{focus:'Hydratation + equilibre',pre:'Fruit ou a jeun',post:'Eau + potassium',tip:'2-3 cardios/semaine = sante cardiovasculaire optimale.'}
+  }
+};
+var NUTRI={
+  poitrine:{focus:'Proteines + creatine',pre:'Glucides rapides 1h avant (banane, riz)',post:'30-40g proteines 30 min apres',tip:'La poitrine recupere vite, 48h de repos suffisent.'},
+  dos:{focus:'Proteines + omega-3',pre:'Repas complet 2h avant (riz + poulet)',post:'Proteines + glucides complexes',tip:'Priorite au sommeil pour les grands dorsaux.'},
+  jambes:{focus:'Glucides + proteines',pre:'Repas riche glucides 2h avant (pates)',post:'Repas copieux dans l heure (viande + feculents)',tip:'Jour de jambes = jour de manger beaucoup.'},
+  fessier:{focus:'Proteines + collagene',pre:'Glucides lents 1h30 avant',post:'Proteines + vitamine C',tip:'3x semaine vaut mieux qu une seule session.'},
+  epaules:{focus:'Proteines legeres + omega-3',pre:'Snack leger (fruits + proteines)',post:'Whey ou fromage blanc',tip:'Articulaire fragile, ne neglige pas les omega-3.'},
+  bras:{focus:'Proteines + citrulline',pre:'Cafe ou pre-workout leger',post:'Whey rapide ideale pour les bras',tip:'Les bras ne grandissent pas sans poly-articulaires.'},
+  abdos:{focus:'Deficit calorique + proteines',pre:'Estomac semi-vide recommande',post:'Proteines legeres, eviter glucides en exces',tip:'80% alimentation, 20% entrainement pour les abdos.'},
+  cardio:{focus:'Hydratation + electrolytes',pre:'Glucides rapides si session plus de 45 min',post:'Rehydratation + potassium (banane)',tip:'Cardio a jeun efficace si intensite moderee.'}
+};
+var SC_LB={hiit:'HIIT',course:'Course',velo:'Velo',natation:'Natation',musculation:'Muscu',recovery:'Recup'};
+var SC_CL={hiit:C.fire,course:C.green,velo:C.accent,natation:C.cyan,musculation:C.purple,recovery:C.green};
+var MET={hiit:8,course:9.8,velo:7.5,natation:8,musculation:5,recovery:3.5};
+var ILLUS = {
+  poitrine: "<svg viewBox=\"0 0 160 90\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"36\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DEPART</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">POITRINE</text><rect x=\"4\" y=\"62\" width=\"68\" height=\"7\" rx=\"3\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"36\" cy=\"46\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"52\" x2=\"36\" y2=\"63\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"4\" y1=\"26\" x2=\"68\" y2=\"26\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"1\" cy=\"26\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"71\" cy=\"26\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"60\" x2=\"16\" y2=\"26\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"52\" y1=\"60\" x2=\"56\" y2=\"26\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"36\" y1=\"56\" x2=\"20\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"36\" y1=\"56\" x2=\"52\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M80 42 L94 42\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M90 37 L96 42 L90 47\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"90\" y=\"62\" width=\"66\" height=\"7\" rx=\"3\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"122\" cy=\"46\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"52\" x2=\"122\" y2=\"63\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"56\" x2=\"106\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"56\" x2=\"138\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"90\" y1=\"50\" x2=\"154\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"87\" cy=\"50\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"157\" cy=\"50\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"106\" y1=\"60\" x2=\"100\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"138\" y1=\"60\" x2=\"144\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"95\" y=\"83\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Barre sur poitrine</text></svg>",
+  dos: "<svg viewBox=\"0 0 160 115\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"36\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DEPART</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">SOMMET</text><line x1=\"4\" y1=\"16\" x2=\"68\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"16\" y1=\"16\" x2=\"16\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"56\" y1=\"16\" x2=\"56\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"38\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"44\" x2=\"36\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"54\" x2=\"16\" y2=\"46\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"16\" y1=\"46\" x2=\"16\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"36\" y1=\"54\" x2=\"56\" y2=\"46\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"56\" y1=\"46\" x2=\"56\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"36\" y1=\"74\" x2=\"26\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"74\" x2=\"46\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"20\" y1=\"98\" x2=\"34\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"38\" y1=\"98\" x2=\"54\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M80 52 L94 52\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M90 47 L96 52 L90 57\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><line x1=\"90\" y1=\"16\" x2=\"154\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"102\" y1=\"16\" x2=\"102\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"142\" y1=\"16\" x2=\"142\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"122\" cy=\"26\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"32\" x2=\"122\" y2=\"58\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"44\" x2=\"102\" y2=\"34\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"102\" y1=\"34\" x2=\"102\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"44\" x2=\"142\" y2=\"34\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"142\" y1=\"34\" x2=\"142\" y2=\"27\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"58\" x2=\"110\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"58\" x2=\"134\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"104\" y1=\"84\" x2=\"118\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"128\" y1=\"84\" x2=\"142\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"100\" y=\"110\" font-size=\"6\" fill=\"currentColor\" opacity=\".8\">Menton au-dessus</text></svg>",
+  jambes: "<svg viewBox=\"0 0 160 110\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"28\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DEPART</text><text x=\"130\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DESCENTE</text><circle cx=\"28\" cy=\"17\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"28\" y1=\"23\" x2=\"28\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"28\" y1=\"36\" x2=\"14\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"14\" y1=\"30\" x2=\"10\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"28\" y1=\"36\" x2=\"42\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"42\" y1=\"30\" x2=\"46\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"28\" y1=\"60\" x2=\"20\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"28\" y1=\"60\" x2=\"36\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"14\" y1=\"95\" x2=\"26\" y2=\"95\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"30\" y1=\"95\" x2=\"42\" y2=\"95\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"20\" y1=\"84\" x2=\"14\" y2=\"95\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"84\" x2=\"42\" y2=\"95\" stroke=\"currentColor\" stroke-width=\"2.5\"/><path d=\"M65 52 L79 52\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M75 47 L81 52 L75 57\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"130\" cy=\"32\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"130\" y1=\"38\" x2=\"130\" y2=\"66\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"50\" x2=\"108\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"108\" y1=\"44\" x2=\"96\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"130\" y1=\"50\" x2=\"152\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"152\" y1=\"44\" x2=\"164\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"130\" y1=\"66\" x2=\"110\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"66\" x2=\"150\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"110\" y1=\"82\" x2=\"106\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"150\" y1=\"82\" x2=\"154\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"98\" x2=\"115\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"148\" y1=\"98\" x2=\"162\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><text x=\"100\" y=\"108\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Genoux 90 degres</text></svg>",
+  fessier: "<svg viewBox=\"0 0 160 100\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"36\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">POSITION BAS</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">POSITION HAUT</text><rect x=\"2\" y=\"68\" width=\"68\" height=\"7\" rx=\"3\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"2\" y=\"50\" width=\"20\" height=\"28\" rx=\"4\" fill=\"currentColor\" opacity=\".08\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"30\" cy=\"45\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"30\" y1=\"51\" x2=\"30\" y2=\"66\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"30\" y1=\"58\" x2=\"18\" y2=\"55\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"30\" y1=\"66\" x2=\"20\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"30\" y1=\"66\" x2=\"50\" y2=\"66\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"50\" y1=\"66\" x2=\"56\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"14\" y1=\"75\" x2=\"28\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"50\" y1=\"75\" x2=\"64\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M78 52 L92 52\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M88 47 L94 52 L88 57\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"90\" y=\"68\" width=\"66\" height=\"7\" rx=\"3\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"90\" y=\"50\" width=\"20\" height=\"28\" rx=\"4\" fill=\"currentColor\" opacity=\".08\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"118\" cy=\"34\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"118\" y1=\"40\" x2=\"118\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"118\" y1=\"48\" x2=\"106\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"118\" y1=\"56\" x2=\"105\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"118\" y1=\"56\" x2=\"140\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"140\" y1=\"56\" x2=\"148\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"75\" x2=\"114\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"142\" y1=\"75\" x2=\"156\" y2=\"75\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><text x=\"90\" y=\"92\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Hanches au max</text></svg>",
+  epaules: "<svg viewBox=\"0 0 160 110\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"36\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DEPART</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">EXTENSION</text><circle cx=\"36\" cy=\"22\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"28\" x2=\"36\" y2=\"62\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"8\" y1=\"38\" x2=\"64\" y2=\"38\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"5\" cy=\"38\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"67\" cy=\"38\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"32\" x2=\"18\" y2=\"38\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"36\" y1=\"32\" x2=\"54\" y2=\"38\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"36\" y1=\"62\" x2=\"26\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"62\" x2=\"46\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"20\" y1=\"98\" x2=\"34\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"38\" y1=\"98\" x2=\"52\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"26\" y1=\"88\" x2=\"20\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"46\" y1=\"88\" x2=\"52\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><path d=\"M80 52 L94 52\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M90 47 L96 52 L90 57\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"122\" cy=\"30\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"36\" x2=\"122\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"96\" y1=\"18\" x2=\"148\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"93\" cy=\"18\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"151\" cy=\"18\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"104\" y1=\"36\" x2=\"96\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"140\" y1=\"36\" x2=\"148\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"40\" x2=\"104\" y2=\"36\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"40\" x2=\"140\" y2=\"36\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"122\" y1=\"68\" x2=\"112\" y2=\"90\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"68\" x2=\"132\" y2=\"90\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"106\" y1=\"98\" x2=\"120\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"124\" y1=\"98\" x2=\"138\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"112\" y1=\"90\" x2=\"106\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"132\" y1=\"90\" x2=\"138\" y2=\"98\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"97\" y=\"108\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Bras verticaux</text></svg>",
+  bras: "<svg viewBox=\"0 0 160 100\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"36\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">DEPART</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">CONTRACTION</text><circle cx=\"36\" cy=\"18\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"24\" x2=\"36\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"36\" x2=\"18\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"18\" y1=\"30\" x2=\"14\" y2=\"52\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"56\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"36\" x2=\"54\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"54\" y1=\"30\" x2=\"58\" y2=\"52\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"56\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"50\" x2=\"26\" y2=\"76\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"36\" y1=\"50\" x2=\"46\" y2=\"76\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"20\" y1=\"88\" x2=\"34\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"38\" y1=\"88\" x2=\"52\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"26\" y1=\"76\" x2=\"20\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"46\" y1=\"76\" x2=\"52\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><path d=\"M76 48 L90 48\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M86 43 L92 48 L86 53\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"122\" cy=\"18\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"24\" x2=\"122\" y2=\"50\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"36\" x2=\"104\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"104\" y1=\"30\" x2=\"102\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"102\" cy=\"12\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"36\" x2=\"140\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"140\" y1=\"30\" x2=\"142\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"142\" cy=\"12\" r=\"4\" fill=\"currentColor\" opacity=\".3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"50\" x2=\"112\" y2=\"76\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"122\" y1=\"50\" x2=\"132\" y2=\"76\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"106\" y1=\"88\" x2=\"120\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"124\" y1=\"88\" x2=\"138\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"112\" y1=\"76\" x2=\"106\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"132\" y1=\"76\" x2=\"138\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"100\" y=\"98\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Coude fixe</text></svg>",
+  abdos: "<svg viewBox=\"0 0 160 90\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"32\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">ALLONGE</text><text x=\"124\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">RELEVE</text><rect x=\"2\" y=\"66\" width=\"66\" height=\"5\" rx=\"2\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1\"/><circle cx=\"12\" cy=\"46\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"12\" y1=\"52\" x2=\"58\" y2=\"60\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"58\" y1=\"60\" x2=\"68\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"12\" y1=\"55\" x2=\"4\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"12\" y1=\"55\" x2=\"22\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"12\" y1=\"52\" x2=\"6\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"6\" y1=\"44\" x2=\"10\" y2=\"34\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"52\" x2=\"22\" y2=\"48\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M80 50 L94 50\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M90 45 L96 50 L90 55\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"90\" y=\"66\" width=\"66\" height=\"5\" rx=\"2\" fill=\"currentColor\" opacity=\".12\" stroke=\"currentColor\" stroke-width=\"1\"/><circle cx=\"110\" cy=\"34\" r=\"6\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"40\" x2=\"110\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"110\" y1=\"46\" x2=\"94\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"110\" y1=\"46\" x2=\"126\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"110\" y1=\"56\" x2=\"130\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"68\" x2=\"148\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"110\" y1=\"56\" x2=\"102\" y2=\"68\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"96\" y1=\"73\" x2=\"112\" y2=\"73\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><text x=\"90\" y=\"86\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Epaules du sol</text></svg>",
+  cardio: "<svg viewBox=\"0 0 160 105\" fill=\"none\" width=\"100%\" style=\"display:block;max-height:130px\"><text x=\"50\" y=\"8\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" opacity=\".7\" text-anchor=\"middle\">COURSE / HIIT</text><circle cx=\"34\" cy=\"22\" r=\"7\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"34\" y1=\"29\" x2=\"34\" y2=\"58\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"34\" y1=\"40\" x2=\"18\" y2=\"34\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"18\" y1=\"34\" x2=\"14\" y2=\"52\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"34\" y1=\"40\" x2=\"52\" y2=\"36\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"52\" y1=\"36\" x2=\"60\" y2=\"52\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"34\" y1=\"58\" x2=\"18\" y2=\"76\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"34\" y1=\"58\" x2=\"50\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"12\" y1=\"86\" x2=\"28\" y2=\"86\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"44\" y1=\"86\" x2=\"60\" y2=\"86\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"18\" y1=\"76\" x2=\"12\" y2=\"86\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"50\" y1=\"74\" x2=\"56\" y2=\"86\" stroke=\"currentColor\" stroke-width=\"2.5\"/><path d=\"M80 50 L110 50\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\" opacity=\".5\"/><path d=\"M106 45 L112 50 L106 55\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"130\" cy=\"28\" r=\"7\" fill=\"currentColor\" opacity=\".2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"130\" y1=\"35\" x2=\"130\" y2=\"62\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"46\" x2=\"112\" y2=\"38\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"112\" y1=\"38\" x2=\"106\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"130\" y1=\"46\" x2=\"148\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"148\" y1=\"42\" x2=\"154\" y2=\"58\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"130\" y1=\"62\" x2=\"114\" y2=\"80\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"62\" x2=\"146\" y2=\"78\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"108\" y1=\"88\" x2=\"124\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"140\" y1=\"88\" x2=\"156\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"114\" y1=\"80\" x2=\"108\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><line x1=\"146\" y1=\"78\" x2=\"152\" y2=\"88\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"80\" y=\"100\" font-size=\"6\" fill=\"currentColor\" opacity=\".7\">Intensite maximale</text></svg>",
+};
+
+
+var S={
+  user:null,sessions:[],poids:[],page:'accueil',apiKey:'',
+  ob:{nom:'',objectif:'perte',niveau:'debutant',poids:'',poidsCible:'',taille:'',age:'',sports:['hiit','musculation'],frequence:3,temps:45,lieux:['maison'],materiel:[]},
+  step:0,chatMsgs:[],chatLoading:false
+};
+var SB={zones:[],objectif:'perte',lieu:'maison',mode:'muscu',csp:'hiit',cdur:45};
+var SBP='builder',SBT='programme';
+var PE=false,PF={};
+
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);Object.assign(S,d);S.page=S.page||'accueil';S.chatMsgs=[];S.chatLoading=false;}}catch(e){}
+}
+var _st;
+function save(){
+  clearTimeout(_st);
+  _st=setTimeout(function(){localStorage.setItem(KEY,JSON.stringify({user:S.user,sessions:S.sessions,poids:S.poids,page:S.page,apiKey:S.apiKey,ob:S.ob}));},600);
+}
+function kcal(sp,min,kg){return Math.round((MET[sp]||6)*(kg||75)*(min/60));}
+function imc(p,t){if(!p||!t)return null;var m=t/100;return(p/(m*m)).toFixed(1);}
+function score(u,ss){
+  if(!u.poids||!u.taille)return 0;
+  var done=ss.filter(function(s){return s.completed;});
+  var sc=0,v=parseFloat(imc(u.poids,u.taille));
+  if(v>=18.5&&v<25)sc+=30;else if(v>=25&&v<27)sc+=22;else sc+=8;
+  if(done.length&&u.frequence)sc+=Math.round(Math.min(done.length/u.frequence,1)*40);
+  if(done.length){var avg=done.reduce(function(a,b){return a+b.diff;},0)/done.length;sc+=Math.round((avg/10)*20);}
+  if(u.age&&u.age<35)sc+=10;
+  return Math.min(sc,100);
+}
+function today(){return new Date().toISOString().split('T')[0];}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none';},2600);}
+function tag(txt,cl){return `<span style="display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:50px;color:${cl};background:${cl}18;border:1px solid ${cl}28">${txt}</span>`;}
+function ring(sc,sz,sw){
+  sz=sz||90;sw=sw||7;
+  var r=(sz-sw*2)/2,ci=2*Math.PI*r,da=(Math.min(sc,100)/100)*ci,h=sz/2;
+  return `<svg width="${sz}" height="${sz}" style="transform:rotate(-90deg)"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="${sw}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#rg${sz})" stroke-width="${sw}" stroke-dasharray="${da} ${ci}" stroke-linecap="round"/><defs><linearGradient id="rg${sz}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff5c35"/><stop offset="100%" stop-color="#5b8fff"/></linearGradient></defs></svg>`;
+}
+
+function goPage(p){S.page=p;save();document.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('active',b.dataset.page===p);});render();}
+function render(){
+  var el=document.getElementById('content');if(!el)return;
+  if(!S.user){el.innerHTML=renderOB();return;}
+  document.getElementById('nav').style.display='flex';
+  if(S.page==='accueil')el.innerHTML=renderHome();
+  else if(S.page==='seance')el.innerHTML=renderSeance();
+  else if(S.page==='stats')el.innerHTML=renderStats();
+  else if(S.page==='feed')el.innerHTML=renderFeed();
+  else if(S.page==='profil')el.innerHTML=renderProfil();
+  el.scrollTop=0;
+}
+
+/* === ONBOARDING === */
+function renderOB(){
+  var f=S.ob,st=S.step||0;
+  var MAT_S=['barre','rack','halteres','banc','barre_traction','machines','cables'];
+  var MAT_M=['halteres','barre_traction','elastiques','kettlebell','tapis','trx'];
+  var ML={barre:'Barre',rack:'Rack',halteres:'Halteres',banc:'Banc',barre_traction:'Barre Traction',machines:'Machines',cables:'Cables',elastiques:'Elastiques',kettlebell:'Kettlebell',tapis:'Tapis',trx:'Sangles TRX'};
+  var ma=[];
+  if(f.lieux.indexOf('maison')>=0)MAT_M.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  if(f.lieux.indexOf('salle')>=0)MAT_S.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  var SP={hiit:'HIIT',course:'Course',velo:'Velo',natation:'Natation',musculation:'Muscu',recovery:'Recup'};
+  var bars='';for(var i=0;i<7;i++)bars+=`<div class="ps${i<=st?' done':''}"></div>`;
+  var c='',ti='',su='';
+  if(st===0){
+    ti='Bienvenue !';su='Programme sur-mesure en 7 etapes.';
+    c='<div class="nf" style="border-color:var(--accent)"><label>TON PRENOM</label><div class="row"><input id="ob-nom" type="text" placeholder="Ex: Alex" style="font-size:22px"/></div></div>';
+  }
+  else if(st===1){
+    ti='Ton objectif';su="Le programme s'adapte a ton but.";
+    [{v:'perte',l:'Perte de poids',s:'Bruler des graisses'},{v:'prise',l:'Prise de masse',s:'Developper muscles et force'},{v:'maintien',l:'Maintien',s:'Sante et bien-etre'}].forEach(function(o){
+      c+=`<div class="choice${f.objectif===o.v?' sel':''}" onclick="obC('objectif','${o.v}')"><h3>${o.l}</h3><p>${o.s}</p></div>`;
+    });
+  }
+  else if(st===2){
+    ti='Donnees physiques';su='Pour calculer tes calories et IMC.';
+    [{k:'poids',lb:'POIDS ACTUEL',ph:'75',un:'kg'},{k:'poidsCible',lb:'POIDS CIBLE',ph:'70',un:'kg'},{k:'taille',lb:'TAILLE',ph:'175',un:'cm'},{k:'age',lb:'AGE',ph:'28',un:'ans'}].forEach(function(fi){
+      c+=`<div class="nf"><label>${fi.lb}</label><div class="row"><input type="number" id="ob-${fi.k}" placeholder="${fi.ph}" style="font-size:26px"/><span class="unit">${fi.un}</span></div></div>`;
+    });
+  }
+  else if(st===3){
+    ti='Ton niveau';su='Sois honnete.';
+    [{v:'debutant',l:'Debutant',s:'Je commence ou reprends'},{v:'intermediaire',l:'Intermediaire',s:'Regulier depuis plus de 6 mois'},{v:'avance',l:'Avance',s:'Pratique intensive'}].forEach(function(o){
+      c+=`<div class="choice${f.niveau===o.v?' selb':''}" onclick="obC('niveau','${o.v}')"><h3>${o.l}</h3><p>${o.s}</p></div>`;
+    });
+  }
+  else if(st===4){
+    ti='Lieu';su='';
+    c='<div style="display:flex;gap:8px;margin-bottom:14px">';
+    [{v:'maison',l:'Maison'},{v:'salle',l:'Salle'}].forEach(function(lieu){
+      var a=f.lieux.indexOf(lieu.v)>=0;
+      c+=`<div onclick="obLieu('${lieu.v}')" style="flex:1;padding:14px;border-radius:14px;cursor:pointer;text-align:center;background:${a?'rgba(255,92,53,.14)':'var(--card)'};border:1.5px solid ${a?'var(--fire)':'var(--border)'}"><div style="font-size:12px;font-weight:800;color:${a?'var(--fire)':'var(--text)'}"> ${lieu.l}</div></div>`;
+    });
+    c+='</div>';
+    if(ma.length){
+      c+='<div class="st">MATERIEL</div><div>';
+      ma.forEach(function(m){c+=`<span class="chip${f.materiel.indexOf(m)>=0?' on':''}" onclick="obMat('${m}')">${ML[m]}</span>`;});
+      c+='</div>';
+    }
+  }
+  else if(st===5){
+    ti='Tes sports';su='';
+    c='<div style="margin-bottom:14px">';
+    Object.keys(SP).forEach(function(k){c+=`<span class="chip${f.sports.indexOf(k)>=0?' on':''}" onclick="obSp('${k}')">${SP[k]}</span>`;});
+    c+='</div><div class="st">FREQUENCE</div><div style="display:flex;gap:7px">';
+    [2,3,4,5].forEach(function(n){
+      c+=`<button onclick="obC('frequence',${n})" style="flex:1;padding:9px;border-radius:9px;font-size:13px;font-weight:900;border:${f.frequence===n?'none':'1px solid var(--border)'};background:${f.frequence===n?C.fire:'transparent'};color:${f.frequence===n?'#fff':'var(--muted)'}">${n}/sem</button>`;
+    });
+    c+='</div>';
+  }
+  else if(st===6){
+    ti='Duree par seance';su='';
+    c='<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">';
+    [20,30,45,60,90].forEach(function(n){
+      c+=`<div onclick="obC('temps',${n})" style="padding:12px 14px;border-radius:12px;cursor:pointer;border:1.5px solid ${f.temps===n?'var(--accent)':'var(--border)'};background:${f.temps===n?'rgba(91,143,255,.15)':'var(--card)'}"><div style="font-size:18px;font-weight:900;color:${f.temps===n?'var(--accent)':'var(--text)'}">${n}</div><div style="font-size:10px;color:var(--muted)">min</div></div>`;
+    });
+    c+='</div>';
+  }
+  var back=st>0?'<button onclick="obBack()" style="flex:1;padding:14px;border-radius:14px;border:1.5px solid var(--border);background:none;color:var(--muted);font-size:13px;font-weight:800">Retour</button>':'';
+  return `<div class="page" style="padding-top:12px"><div class="pb">${bars}</div><div style="font-size:22px;font-weight:900;color:var(--text);margin-bottom:3px">${ti}</div>${su?`<div style="font-size:11px;color:var(--muted);margin-bottom:18px">${su}</div>`:'<div style="height:12px"></div>'}${c}<div style="display:flex;gap:9px;margin-top:16px">${back} <button onclick="obNext()" class="bm" style="flex:2">${st===6?'Creer mon programme':'Continuer'}</button></div></div>`;
+}
+function obC(k,v){S.ob[k]=v;render();}
+function obLieu(v){var l=S.ob.lieux;S.ob.lieux=l.indexOf(v)>=0?(l.length>1?l.filter(function(x){return x!==v;}):l):[].concat(l,[v]);S.ob.materiel=[];render();}
+function obMat(m){var mat=S.ob.materiel;S.ob.materiel=mat.indexOf(m)>=0?mat.filter(function(x){return x!==m;}):[].concat(mat,[m]);render();}
+function obSp(k){var sp=S.ob.sports;S.ob.sports=sp.indexOf(k)>=0?sp.filter(function(x){return x!==k;}):[].concat(sp,[k]);render();}
+function obBack(){S.step=Math.max(0,(S.step||0)-1);render();}
+function obNext(){
+  var st=S.step||0;
+  if(st===0){var el=document.getElementById('ob-nom');if(el&&el.value.trim())S.ob.nom=el.value.trim();}
+  if(st===2){['poids','poidsCible','taille','age'].forEach(function(k){var el=document.getElementById('ob-'+k);if(el&&el.value)S.ob[k]=el.value;});}
+  if(st<6){S.step=st+1;render();return;}
+  var f=S.ob;
+  S.user={nom:f.nom||'Champion',objectif:f.objectif,niveau:f.niveau,poids:parseFloat(f.poids)||75,poidsCible:parseFloat(f.poidsCible)||0,taille:parseFloat(f.taille)||175,age:parseInt(f.age)||25,sports:f.sports.length?f.sports:['hiit'],frequence:f.frequence||3,temps:f.temps||45,lieux:f.lieux,materiel:f.materiel||[]};
+  if(f.poids)S.poids=[{p:parseFloat(f.poids),d:today()}];
+  S.page='accueil';save();document.getElementById('nav').style.display='flex';render();toast('Programme cree !');
+}
+
+/* === HOME === */
+function renderHome(){
+  var u=S.user,done=S.sessions.filter(function(s){return s.completed;});
+  var now=new Date(),wk=new Date(now);wk.setDate(now.getDate()-now.getDay());
+  var tw=done.filter(function(s){return new Date(s.date)>=wk;});
+  var sc=score(u,S.sessions),dp=S.poids.length?S.poids[S.poids.length-1].p:u.poids;
+  var sp=u.sports[DAY%u.sports.length]||'hiit',col=SC_CL[sp]||C.fire;
+  var hr=new Date().getHours(),gr=hr<12?'Bonjour':'Bonsoir';
+  var h=`<div class="page">
+  <div style="margin-bottom:16px">
+    <div style="font-size:11px;color:var(--muted)">${gr}</div>
+    <div style="font-size:26px;font-weight:900;color:var(--text)">${u.nom}</div>
+  </div>
+  <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+    <div class="rw" style="width:84px;height:84px">${ring(sc,84,7)}<div class="rc2"><div style="font-size:20px;font-weight:900;color:var(--text)">${sc}</div><div style="font-size:8px;color:var(--muted);font-weight:700">SCORE</div></div></div>
+    <div style="flex:1"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Cette semaine</div>
+    <div style="display:flex;gap:14px">
+      <div><div style="font-size:20px;font-weight:900">${tw.length}</div><div style="font-size:9px;color:var(--muted)">seances</div></div>
+      <div><div style="font-size:20px;font-weight:900">${done.length}</div><div style="font-size:9px;color:var(--muted)">total</div></div>
+      <div><div style="font-size:20px;font-weight:900;color:${col}">${dp}<span style="font-size:11px">kg</span></div><div style="font-size:9px;color:var(--muted)">poids</div></div>
+    </div></div>
+  </div>
+  <div class="st">SEANCE DU JOUR</div>
+  <div class="card" style="background:${col}12;border-color:${col}28;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:16px;font-weight:900;color:${col}">${SC_LB[sp]||sp}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${u.temps} min - Niveau ${u.niveau}</div></div>
+      <button onclick="goPage('seance')" style="padding:10px 16px;border-radius:11px;border:none;background:${col};color:#fff;font-size:12px;font-weight:800">Demarrer</button>
+    </div>
+  </div>`;
+  if(done.length){
+    h+=`<div class="st">DERNIERES SEANCES</div>`;
+    done.slice(0,3).forEach(function(s){
+      h+=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px"><div><div style="font-size:13px;font-weight:800">${SC_LB[s.type]||s.type}</div><div style="font-size:10px;color:var(--muted)">${s.date} - ${s.duree} min - ${s.calories||0} kcal</div></div><div style="font-size:11px;font-weight:700;color:var(--green)">OK</div></div>`;
+    });
+  }
+  h+=`<button onclick="openChat()" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;margin-top:4px">
+    <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900">AI</div>
+    <div style="text-align:left"><div style="font-size:12px;font-weight:800">Coach IA</div><div style="font-size:10px;color:var(--muted)">Question nutrition ou seances</div></div>
+    <div style="margin-left:auto;color:var(--muted)">></div>
+  </button></div>`;
+  return h;
+}
+
+/* === SEANCE === */
+function renderSeance(){
+  if(SBP==='result')return renderResult();
+  var obj=OBJECTIFS[SB.objectif];
+  // ETAPE 1: LIEU
+  var stepLieu=`<div class="st">OU TU T'ENTRAINES ?</div>
+  <div style="display:flex;gap:10px;margin-bottom:20px">
+    <button onclick="sbLieu('maison')" style="flex:1;padding:18px 10px;border-radius:16px;border:2px solid ${SB.lieu==='maison'?'#22d98a':'var(--border)'};background:${SB.lieu==='maison'?'rgba(34,217,138,.12)':'var(--card)'};cursor:pointer">
+      <div style="font-size:28px;margin-bottom:6px">&#127968;</div>
+      <div style="font-size:13px;font-weight:800;color:${SB.lieu==='maison'?'#22d98a':'var(--text)'}">Maison</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px">Poids du corps + halteres</div>
+    </button>
+    <button onclick="sbLieu('salle')" style="flex:1;padding:18px 10px;border-radius:16px;border:2px solid ${SB.lieu==='salle'?C.accent:'var(--border)'};background:${SB.lieu==='salle'?'rgba(91,143,255,.12)':'var(--card)'};cursor:pointer">
+      <div style="font-size:28px;margin-bottom:6px">&#127947;</div>
+      <div style="font-size:13px;font-weight:800;color:${SB.lieu==='salle'?C.accent:'var(--text)'}">Salle</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px">Machines + barres + cables</div>
+    </button>
+  </div>`;
+  // ETAPE 2: OBJECTIF
+  var stepObj=`<div class="st">TON OBJECTIF DU JOUR</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">`;
+  Object.keys(OBJECTIFS).forEach(function(k){
+    var o=OBJECTIFS[k],sel=SB.objectif===k;
+    stepObj+=`<button onclick="sbObj('${k}')" style="padding:14px 16px;border-radius:14px;border:1.5px solid ${sel?o.col:'var(--border)'};background:${sel?o.col+'18':'var(--card)'};cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px">
+      <div style="width:10px;height:10px;border-radius:50%;background:${sel?o.col:'var(--muted)'};flex-shrink:0"></div>
+      <div><div style="font-size:13px;font-weight:800;color:${sel?o.col:'var(--text)'}">${o.lb}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${o.tip}</div></div>
+    </button>`;
+  });
+  stepObj+='</div>';
+  // ETAPE 3: ZONES
+  var stepZones='<div class="st">ZONES A TRAVAILLER</div><div class="zg">';
+  ZONES.forEach(function(z){
+    var sel=SB.zones.indexOf(z.id)>=0;
+    stepZones+=`<button class="zb${sel?' sel':''}" onclick="sbZone('${z.id}')" style="${sel?'border-color:'+z.cl+';background:'+z.cl+'18;':''}"><span style="font-size:20px">${z.em}</span><span style="font-size:12px;font-weight:700;color:${sel?z.cl:'#ccc'}">${z.lb}</span><span class="zck" style="color:${z.cl}">&#10003;</span></button>`;
+  });
+  stepZones+='</div>';
+  // Recap objectif + lieu actifs
+  var recap=`<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+    <span style="padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;background:${obj.col}18;color:${obj.col};border:1px solid ${obj.col}33">${obj.lb}</span>
+    <span style="padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;background:var(--faint);color:var(--muted)">${SB.lieu==='maison'?'&#127968; Maison':'&#127947; Salle'}</span>
+    ${SB.zones.length?'<span style="padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;background:var(--faint);color:var(--muted)">'+SB.zones.length+' zone'+(SB.zones.length>1?'s':'')+'</span>':''}
+  </div>`;
+  var dis=SB.zones.length===0;
+  var btnGen=`<button onclick="sbGen()" ${dis?'disabled':''} style="width:100%;padding:15px;border-radius:14px;border:none;background:${dis?'var(--faint)':'linear-gradient(135deg,'+obj.col+','+C.accent+')'};color:${dis?'var(--muted)':'#fff'};font-size:14px;font-weight:900;margin-top:4px">${dis?'Selectionne au moins une zone':'Generer ma seance &#8594;'}</button>`;
+  return `<div class="page"><div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:14px">Nouvelle seance</div>${stepLieu}${stepObj}${stepZones}${recap}${btnGen}</div>`;
+}
+function sbLieu(l){SB.lieu=l;render();}
+function sbObj(k){SB.objectif=k;render();}
+function sbZone(id){var i=SB.zones.indexOf(id);if(i>=0)SB.zones.splice(i,1);else SB.zones.push(id);render();}
+function sbGen(){if(!SB.zones.length)return;SBP='result';SBT='programme';render();}
+function sbCardioGo(){var u=S.user;S.sessions.unshift({id:'s'+Date.now(),type:SB.csp,duree:SB.cdur,diff:7,completed:true,date:today(),calories:kcal(SB.csp,SB.cdur,u.poids||75)});save();goPage('accueil');toast('Seance enregistree !');}
+
+/* === RESULT === */
+function renderResult(){
+  var obj=OBJECTIFS[SB.objectif];
+  var exos=SB.lieu==='salle'?EXOS_SALLE:EXOS_MAISON;
+  var nutri=NUTRI_OBJ[SB.objectif];
+  var zd=SB.zones.map(function(id){return ZONES.find(function(z){return z.id===id;});}).filter(Boolean);
+  var lieuLabel=SB.lieu==='maison'?'&#127968; Maison':'&#127947; Salle';
+  var h=`<div class="page">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+    <button onclick="SBP='builder';render()" style="width:34px;height:34px;border-radius:10px;border:none;background:var(--faint);color:var(--text);font-size:16px;cursor:pointer">&#8592;</button>
+    <div style="flex:1"><div style="font-size:18px;font-weight:900">Ta seance</div>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:${obj.col}18;color:${obj.col}">${obj.lb}</span>
+      <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--faint);color:var(--muted)">${lieuLabel}</span>
+    </div></div>
+  </div>
+  <div style="background:${obj.col}10;border:1px solid ${obj.col}22;border-radius:13px;padding:10px 12px;margin-bottom:14px">
+    <div style="font-size:11px;font-weight:800;color:${obj.col};margin-bottom:2px">${obj.sets}</div>
+    <div style="font-size:10px;color:var(--muted)">Repos entre series: ${obj.rest}</div>
+  </div>
+  <div class="tr">
+    <button class="tb${SBT==='programme'?' active':''}" onclick="SBT='programme';render()">Programme</button>
+    <button class="tb${SBT==='nutrition'?' active':''}" onclick="SBT='nutrition';render()">Nutrition</button>
+  </div>`;
+  if(SBT==='programme'){
+    zd.forEach(function(z){
+      var ex=exos[z.id]||[];
+      h+=`<div class="rc" style="border-left-color:${z.cl}"><div class="rt" style="color:${z.cl}">${z.em} ${z.lb}</div>`;
+      ex.forEach(function(e){h+=`<div class="ei"><span class="ed" style="background:${z.cl}66"></span>${e}</div>`;});
+      if(ILLUS[z.id]){h+=`<div style="background:${z.cl}0e;border-radius:10px;padding:8px;margin:10px 0;color:${z.cl}">${ILLUS[z.id]}</div>`;}
+      h+='</div>';
+    });
+  } else {
+    zd.forEach(function(z){
+      var n=nutri[z.id]||{focus:'',pre:'',post:'',tip:''};
+      h+=`<div class="rc"><div class="rt" style="color:${z.cl}">${z.em} ${z.lb}</div>
+      <div class="nr"><span class="nl2" style="color:${z.cl}">Focus</span><span class="nv">${n.focus}</span></div>
+      <div class="nr"><span class="nl2">Avant</span><span class="nv">${n.pre}</span></div>
+      <div class="nr"><span class="nl2">Apres</span><span class="nv">${n.post}</span></div>
+      <div class="nt">&#128161; ${n.tip}</div></div>`;
+    });
+  }
+  h+='<button onclick="sbSave()" class="bm" style="margin-top:14px">&#10003; Marquer seance comme faite</button></div>';
+  return h;
+}
+function sbSave(){S.sessions.unshift({id:'s'+Date.now(),type:SB.objectif,duree:45,diff:7,completed:true,date:today(),calories:300});save();SBP='builder';SB.zones=[];goPage('accueil');toast('Seance enregistree !');}
+
+/* === STATS === */
+function renderStats(){
+  var u=S.user,ph=S.poids,ss=S.sessions,done=ss.filter(function(s){return s.completed;});
+  var sc=score(u,ss),im=imc(u.poids,u.taille),dp=ph.length?ph[ph.length-1].p:u.poids;
+  var kc=done.reduce(function(a,b){return a+(b.calories||0);},0),mn=done.reduce(function(a,b){return a+(b.duree||0);},0);
+  var h=`<div class="page"><div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:14px">Statistiques</div><div class="sg">
+    <div class="sc" style="background:${C.fire}15;border:1px solid ${C.fire}22"><div style="font-size:22px;font-weight:900;color:${C.fire}">${sc}</div><div style="font-size:10px;color:var(--muted)">Score forme</div></div>
+    <div class="sc" style="background:${C.accent}15;border:1px solid ${C.accent}22"><div style="font-size:22px;font-weight:900;color:${C.accent}">${im||'--'}</div><div style="font-size:10px;color:var(--muted)">IMC</div></div>
+    <div class="sc" style="background:${C.green}15;border:1px solid ${C.green}22"><div style="font-size:22px;font-weight:900;color:${C.green}">${done.length}</div><div style="font-size:10px;color:var(--muted)">Seances</div></div>
+    <div class="sc" style="background:${C.gold}15;border:1px solid ${C.gold}22"><div style="font-size:22px;font-weight:900;color:${C.gold}">${Math.round(mn/60)}h</div><div style="font-size:10px;color:var(--muted)">Temps total</div></div>
+    <div class="sc" style="background:${C.purple}15;border:1px solid ${C.purple}22"><div style="font-size:22px;font-weight:900;color:${C.purple}">${Math.round(kc/1000)}k</div><div style="font-size:10px;color:var(--muted)">Kcal</div></div>
+    <div class="sc" style="background:${C.cyan}15;border:1px solid ${C.cyan}22"><div style="font-size:22px;font-weight:900;color:${C.cyan}">${dp}kg</div><div style="font-size:10px;color:var(--muted)">Poids</div></div>
+  </div>`;
+  if(ph.length>1){
+    var mx=Math.max.apply(null,ph.map(function(p){return p.p;}))+1;
+    var mn2=Math.min.apply(null,ph.map(function(p){return p.p;}))-1;
+    var rng=Math.max(mx-mn2,1),lns='',crc='';
+    ph.forEach(function(p,i){
+      var x=(i/Math.max(ph.length-1,1))*280+10,y=67-((p.p-mn2)/rng)*54;
+      if(i>0){var px=((i-1)/Math.max(ph.length-1,1))*280+10,py=67-((ph[i-1].p-mn2)/rng)*54;lns+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${C.green}" stroke-width="2"/>`;}
+      crc+=`<circle cx="${x}" cy="${y}" r="3" fill="${i===ph.length-1?C.fire:'rgba(255,255,255,.3)'}"/>`;
+    });
+    h+=`<div class="card"><div class="st">EVOLUTION POIDS</div><svg viewBox="0 0 300 72" style="width:100%;height:68px">${lns}${crc}</svg></div>`;
+  }
+  h+=`<div class="card"><div class="st">AJOUTER UN POIDS</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <input id="np" type="number" placeholder="${u.poids}" style="flex:1;background:#0e0e1c;border:1px solid var(--border);border-radius:9px;padding:11px 12px;color:var(--text);font-size:18px;font-weight:900;outline:none"/>
+    <span style="font-size:12px;color:var(--muted)">kg</span>
+    <button onclick="addP()" style="padding:11px 14px;border-radius:9px;border:none;background:var(--green);color:#fff;font-size:12px;font-weight:800">Ajouter</button>
+  </div></div></div>`;
+  return h;
+}
+function addP(){var el=document.getElementById('np');if(!el||!el.value)return;var p=parseFloat(el.value);if(isNaN(p)||p<20||p>300){toast('Poids invalide');return;}S.poids.push({p:p,d:today()});S.user.poids=p;save();render();toast('Poids enregistre');}
+
+/* === FEED === */
+function renderFeed(){
+  var arts=[
+    {tag:'Nutrition',h:'Combien de proteines par jour ?',s:'1.6 a 2.2g par kg selon objectif',e:'&#129385;',bg:'linear-gradient(135deg,#1a2a3a,#07070f)'},
+    {tag:'Recuperation',h:'Le sommeil, ton meilleur allie',s:'8h de sommeil = +20% de recuperation',e:'&#128164;',bg:'linear-gradient(135deg,#1a1a2e,#07070f)'},
+    {tag:'Programme',h:'Push Pull Legs : le split optimal',s:'Pourquoi ce split convient a 80% des pratiquants',e:'&#128202;',bg:'linear-gradient(135deg,#1a2a1a,#07070f)'},
+    {tag:'Performance',h:'Creatine : guide complet',s:'5g par jour. Tout ce qu il faut savoir.',e:'&#9889;',bg:'linear-gradient(135deg,#2a1a2a,#07070f)'},
+    {tag:'Muscu',h:'Progressive overload',s:'Augmenter la charge progressivement = la cle des gains',e:'&#128200;',bg:'linear-gradient(135deg,#1a2020,#07070f)'},
+    {tag:'Nutrition',h:'Que manger avant la seance ?',s:'Glucides lents 2h avant, rapides 30 min avant',e:'&#127820;',bg:'linear-gradient(135deg,#2a2a1a,#07070f)'}
+  ];
+  var h='<div class="page"><div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:14px">Feed</div>';
+  arts.forEach(function(a){
+    h+=`<div class="fc"><div class="fi" style="background:${a.bg}">${a.e}</div><div class="fb"><div class="ft">${a.tag}</div><div class="fh">${a.h}</div><div class="fs">${a.s}</div></div></div>`;
+  });
+  return h+'</div>';
+}
+
+/* === PROFIL === */
+function renderProfil(){
+  var u=S.user;
+  if(PE)return renderPE();
+  var done=S.sessions.filter(function(s){return s.completed;});
+  var h=`<div class="page"><div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:14px">Profil</div>
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;padding:20px;margin-bottom:10px">
+    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,${C.fire},${C.accent});display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;margin-bottom:10px">FIT</div>
+    <div style="font-size:20px;font-weight:900">${u.nom}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px">${u.objectif==='perte'?'Perte de poids':u.objectif==='prise'?'Prise de masse':'Maintien'} - ${u.niveau}</div>
+    <div style="display:flex;gap:20px;margin-top:14px">
+      <div style="text-align:center"><div style="font-size:20px;font-weight:900">${done.length}</div><div style="font-size:10px;color:var(--muted)">Seances</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:900">${u.poids}kg</div><div style="font-size:10px;color:var(--muted)">Poids</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:900">${imc(u.poids,u.taille)||'--'}</div><div style="font-size:10px;color:var(--muted)">IMC</div></div>
+    </div>
+  </div>`;
+  h+='<div class="card"><div class="st">SPORTS</div><div style="display:flex;flex-wrap:wrap;gap:5px">';
+  u.sports.forEach(function(k){h+=tag(SC_LB[k]||k,C.purple);});
+  h+=`</div><div style="margin-top:8px;font-size:11px;color:var(--muted)">${u.frequence} seances/sem - ${u.temps} min</div></div>`;
+  h+=`<div class="card"><div class="st">COACH IA - CLE API</div>
+  <div style="font-size:10px;color:var(--muted);margin-bottom:10px">Cle sur console.anthropic.com</div>
+  <div style="display:flex;gap:7px;align-items:center">
+    <input id="api-inp" type="password" placeholder="sk-ant-api03-..." style="flex:1;background:#0e0e1c;border:1px solid ${S.apiKey?C.green:'var(--border)'};border-radius:9px;padding:11px 12px;color:var(--text);font-size:12px;outline:none;font-family:monospace"/>
+    <button onclick="saveKey()" style="padding:11px 13px;border-radius:9px;border:none;background:${S.apiKey?C.green:'linear-gradient(135deg,var(--fire),var(--accent))'};color:#fff;font-size:11px;font-weight:800">${S.apiKey?'OK':'Sauver'}</button>
+  </div>${S.apiKey?`<div style="font-size:9px;color:${C.green};margin-top:6px">Coach IA actif</div>`:''}</div>`;
+  h+=`<button onclick="peStart()" style="width:100%;padding:13px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:700;margin-bottom:8px">Modifier le profil</button>`;
+  h+=`<button onclick="resetApp()" class="bd">Recommencer l'onboarding</button></div>`;
+  return h;
+}
+function renderPE(){
+  var MAT_S=['barre','rack','halteres','banc','barre_traction','machines','cables'];
+  var MAT_M=['halteres','barre_traction','elastiques','kettlebell','tapis','trx'];
+  var ML2={barre:'Barre',rack:'Rack',halteres:'Halteres',banc:'Banc',barre_traction:'Barre Traction',machines:'Machines',cables:'Cables',elastiques:'Elastiques',kettlebell:'Kettlebell',tapis:'Tapis',trx:'Sangles TRX'};
+  var SP2={hiit:'HIIT',course:'Course',velo:'Velo',natation:'Natation',musculation:'Muscu',recovery:'Recup'};
+  var ma=[];
+  if((PF.lieux||[]).indexOf('maison')>=0)MAT_M.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  if((PF.lieux||[]).indexOf('salle')>=0)MAT_S.forEach(function(m){if(ma.indexOf(m)<0)ma.push(m);});
+  var h=`<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="font-size:18px;font-weight:900">Modifier</div>
+    <div style="display:flex;gap:7px">
+      <button onclick="PE=false;render()" style="padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);font-size:10px;font-weight:700">Annuler</button>
+      <button onclick="peSave()" style="padding:5px 11px;border-radius:20px;border:none;background:var(--green);color:#fff;font-size:10px;font-weight:800">Sauver</button>
+    </div>
+  </div>
+  <div class="card"><div class="st">DONNEES</div>`;
+  [{k:'nom',lb:'Prenom',tp:'text'},{k:'poids',lb:'Poids (kg)',tp:'number'},{k:'poidsCible',lb:'Poids cible',tp:'number'},{k:'taille',lb:'Taille (cm)',tp:'number'},{k:'age',lb:'Age',tp:'number'}].forEach(function(fi){
+    h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:11px;color:var(--muted);min-width:90px">${fi.lb}</div><input type="${fi.tp}" id="pf-${fi.k}" value="${PF[fi.k]||''}" style="width:${fi.tp==='text'?'110':'80'}px;background:var(--faint);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:14px;font-weight:800;outline:none;text-align:right"/></div>`;
+  });
+  h+='</div><div class="card"><div class="st">OBJECTIF</div><div style="display:flex;gap:6px;margin-bottom:12px">';
+  ['perte','prise','maintien'].forEach(function(v){
+    var a=(PF.objectif||'perte')===v;
+    h+=`<button onclick="peC('objectif','${v}')" style="flex:1;padding:6px;border-radius:10px;font-size:10px;font-weight:800;border:${a?'none':'1px solid var(--border)'};background:${a?C.fire:'transparent'};color:${a?'#fff':'var(--muted)'}"> ${v==='perte'?'Perte':v==='prise'?'Masse':'Maintien'}</button>`;
+  });
+  h+='</div><div class="st">NIVEAU</div><div style="display:flex;gap:6px">';
+  ['debutant','intermediaire','avance'].forEach(function(v){
+    var a=(PF.niveau||'debutant')===v;
+    h+=`<button onclick="peC('niveau','${v}')" style="flex:1;padding:6px;border-radius:10px;font-size:10px;font-weight:800;border:${a?'none':'1px solid var(--border)'};background:${a?C.accent:'transparent'};color:${a?'#fff':'var(--muted)'}"> ${v==='debutant'?'Debut':v==='intermediaire'?'Inter':'Avance'}</button>`;
+  });
+  h+='</div></div><div class="card"><div class="st">LIEU</div><div style="display:flex;gap:7px;margin-bottom:10px">';
+  [{v:'maison',l:'Maison'},{v:'salle',l:'Salle'}].forEach(function(lieu){
+    var a=(PF.lieux||[]).indexOf(lieu.v)>=0;
+    h+=`<div onclick="peLieu('${lieu.v}')" style="flex:1;padding:10px;border-radius:11px;cursor:pointer;text-align:center;background:${a?'rgba(255,92,53,.14)':'var(--faint)'};border:1.5px solid ${a?'var(--fire)':'var(--border)'}"><div style="font-size:10px;font-weight:800;color:${a?'var(--fire)':'var(--text)'}"> ${lieu.l}</div></div>`;
+  });
+  h+='</div>';
+  if(ma.length){
+    h+='<div style="display:flex;flex-wrap:wrap;gap:5px">';
+    ma.forEach(function(m){var a=(PF.materiel||[]).indexOf(m)>=0;h+=`<div onclick="peMat('${m}')" style="padding:5px 10px;border-radius:16px;cursor:pointer;background:${a?'rgba(34,217,138,.15)':'var(--faint)'};border:1px solid ${a?C.green:'var(--border)'};font-size:10px;font-weight:700;color:${a?C.green:'var(--muted)'}"> ${ML2[m]}</div>`;});
+    h+='</div>';
+  }
+  h+='</div><div class="card"><div class="st">SPORTS</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">';
+  Object.keys(SP2).forEach(function(k){var a=(PF.sports||[]).indexOf(k)>=0;h+=`<div onclick="peSp('${k}')" style="padding:6px 11px;border-radius:9px;cursor:pointer;background:${a?'rgba(167,139,250,.15)':'var(--faint)'};border:1px solid ${a?C.purple:'var(--border)'};font-size:10px;font-weight:700;color:${a?C.purple:'var(--muted)'}"> ${SP2[k]}</div>`;});
+  h+='</div><div class="st">FREQUENCE</div><div style="display:flex;gap:7px">';
+  [2,3,4,5].forEach(function(n){var a=(PF.frequence||3)===n;h+=`<button onclick="peC('frequence',${n})" style="flex:1;padding:9px;border-radius:9px;font-size:11px;font-weight:900;border:${a?'none':'1px solid var(--border)'};background:${a?C.fire:'transparent'};color:${a?'#fff':'var(--muted)'}"> ${n}/sem</button>`;});
+  h+='</div></div></div>';
+  return h;
+}
+function peStart(){PF=JSON.parse(JSON.stringify(S.user));PF.poids=String(S.user.poids);PF.poidsCible=String(S.user.poidsCible||0);PF.taille=String(S.user.taille);PF.age=String(S.user.age);PE=true;render();}
+function peC(k,v){PF[k]=v;render();}
+function peLieu(v){var l=PF.lieux||[];PF.lieux=l.indexOf(v)>=0?(l.length>1?l.filter(function(x){return x!==v;}):l):[].concat(l,[v]);PF.materiel=[];render();}
+function peMat(m){var mat=PF.materiel||[];PF.materiel=mat.indexOf(m)>=0?mat.filter(function(x){return x!==m;}):[].concat(mat,[m]);render();}
+function peSp(k){var sp=PF.sports||[];PF.sports=sp.indexOf(k)>=0?sp.filter(function(x){return x!==k;}):[].concat(sp,[k]);render();}
+function peSave(){
+  ['nom','poids','poidsCible','taille','age'].forEach(function(k){var el=document.getElementById('pf-'+k);if(el)PF[k]=el.value;});
+  S.user=Object.assign({},PF,{poids:parseFloat(PF.poids)||S.user.poids,poidsCible:parseFloat(PF.poidsCible)||0,taille:parseFloat(PF.taille)||S.user.taille,age:parseInt(PF.age)||S.user.age});
+  PE=false;save();render();toast('Profil sauvegarde');
+}
+function saveKey(){var inp=document.getElementById('api-inp');if(inp&&inp.value.trim()){S.apiKey=inp.value.trim();save();render();toast('Cle API sauvegardee');}}
+function resetApp(){if(confirm('Recommencer ?')){localStorage.removeItem(KEY);location.reload();}}
+
+/* === CHAT === */
+function openChat(){
+  if(!S.chatMsgs.length)S.chatMsgs=[{r:'b',t:'Salut '+( S.user.nom||'champion')+' ! Coach IA pret. Pose une question sur tes seances ou ta nutrition.'}];
+  renderChat();
+}
+function renderChat(){
+  var el=document.getElementById('chat-ov');
+  if(!el){el=document.createElement('div');el.id='chat-ov';el.className='ov';document.body.appendChild(el);}
+  var nk=!S.apiKey;
+  var h=`<div style="padding:max(env(safe-area-inset-top),44px) 18px 12px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-shrink:0">
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;flex-shrink:0">AI</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:800">Coach IA</div><div style="font-size:9px;color:${nk?C.fire:C.green}">${nk?'Cle API manquante':'Actif'}</div></div>
+    <button class="cb" onclick="closeChat()">X</button>
+  </div>`;
+  if(nk)h+=`<div onclick="closeChat();goPage('profil')" style="padding:8px 16px;background:${C.fire}14;border-bottom:1px solid ${C.fire}28;font-size:10px;color:${C.fire};font-weight:700;cursor:pointer;flex-shrink:0">Configure ta cle API dans Profil</div>`;
+  h+='<div class="cm" id="chat-msgs">';
+  S.chatMsgs.forEach(function(m){h+=`<div class="bu ${m.r}">${m.t}</div>`;});
+  if(S.chatLoading)h+='<div class="bu b" style="letter-spacing:4px">...</div>';
+  h+='</div>';
+  if(S.chatMsgs.length<=2){
+    h+='<div style="padding:0 12px 6px;display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0">';
+    ['Bruler plus de graisses','Que manger apres','Je suis fatigue','Analyse ma prog'].forEach(function(q){
+      h+=`<button onclick="chatQ('${q}')" style="padding:5px 10px;border-radius:16px;border:1px solid var(--border);background:none;color:var(--muted);font-size:9px;font-weight:600">${q}</button>`;
+    });
+    h+='</div>';
+  }
+  h+='<div style="padding:8px 12px max(env(safe-area-inset-bottom),16px);border-top:1px solid var(--border);display:flex;gap:7px;flex-shrink:0"><input class="ci" id="chat-inp" placeholder="Pose une question..."/><button class="cs" onclick="chatSend()">^</button></div>';
+  el.innerHTML=h;
+  document.getElementById('chat-inp').addEventListener('keydown',function(e){if(e.key==='Enter')chatSend();});
+  var cm=document.getElementById('chat-msgs');if(cm)cm.scrollTop=cm.scrollHeight;
+}
+function closeChat(){var el=document.getElementById('chat-ov');if(el)el.remove();}
+function chatQ(q){var inp=document.getElementById('chat-inp');if(inp){inp.value=q;chatSend();}}
+async function chatSend(){
+  var inp=document.getElementById('chat-inp');
+  if(!inp||!inp.value.trim()||S.chatLoading)return;
+  var msg=inp.value.trim();inp.value='';
+  S.chatMsgs.push({r:'u',t:msg});S.chatLoading=true;renderChat();
+  if(!S.apiKey){S.chatMsgs.push({r:'b',t:'Cle API manquante. Va dans Profil.'});S.chatLoading=false;renderChat();return;}
+  var u=S.user,dp=S.poids.length?S.poids[S.poids.length-1].p:u.poids;
+  var sys=`Tu es un coach sportif expert. Profil: ${u.nom}, ${u.age}ans, ${u.taille}cm, ${dp}kg. Objectif: ${u.objectif}. Niveau: ${u.niveau}. Reponds en francais, max 4-5 phrases courtes et pratiques.`;
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:sys,messages:S.chatMsgs.filter(function(m){return m.r!=='b';}).map(function(m){return{role:m.r==='u'?'user':'assistant',content:m.t};})})
+    });
+    var data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    S.chatMsgs.push({r:'b',t:data.content&&data.content[0]?data.content[0].text:'Pas de reponse.'});
+  }catch(e){S.chatMsgs.push({r:'b',t:'Erreur: '+e.message});}
+  S.chatLoading=false;renderChat();
+}
+
+/* === INIT === */
+document.getElementById('tdate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+load();
+if(S.user)document.getElementById('nav').style.display='flex';
+render();
+</script>
+</body>
+</html>
